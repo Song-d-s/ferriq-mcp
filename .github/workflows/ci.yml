@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      # Ferriq 0.2.0, with OpenQASM import, isn't on PyPI yet, so build it
+      # from main. Switch to `pip install -e ".[test]"` once it is.
+      - name: Install Ferriq from source
+        run: pip install "ferriq @ git+https://github.com/glanzz/ferriq.git#subdirectory=ferriq-py"
+      - name: Install ferriq-mcp
+        run: |
+          pip install "mcp>=2.0,<3" numpy pytest anyio ruff
+          pip install --no-deps -e .
+      - name: Lint
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+      - name: Test
+        run: pytest -q

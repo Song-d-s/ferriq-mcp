@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ferriq-mcp"
+version = "0.1.0"
+description = "MCP server that lets AI assistants run and check quantum circuits with Ferriq"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "Bhargav Chickmagalur Nanjundappa" }]
+keywords = ["quantum", "mcp", "openqasm", "simulator", "verification"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "ferriq>=0.2.0",
+    "mcp>=2.0,<3",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "anyio>=4"]
+
+[project.scripts]
+ferriq-mcp = "ferriq_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/glanzz/ferriq-mcp"
+Ferriq = "https://github.com/glanzz/ferriq"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ferriq_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# gate notes and expectation examples read better on one line
+"src/ferriq_mcp/groups/tutor.py" = ["E501"]
+"src/ferriq_mcp/groups/unit_tests.py" = ["E501"]

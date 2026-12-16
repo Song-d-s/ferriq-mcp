@@ -1,0 +1,141 @@
+"""Run circuits and read out results."""
+
+from __future__ import annotations
+
+import ferriq
+import numpy as np
+
+from .. import limits
+from ..qasm import ToolError, load
+from ..states import amplitudes, top_probabilities
+
+
+def _check_shots(shots: int) -> None:
+    if not 1 <= shots <= limits.MAX_SHOTS:
+        raise ToolError(f"shots must be between 1 and {limits.MAX_SHOTS:,}.")
+
+
+def counts_by_clbits(counts: dict[str, int], program: ferriq.QasmProgram) -> dict[str, int]:
+    """Turn counts over all qubits into counts over the program's classical bits."""
+    n = program.circuit.num_qubits
+    if not program.measurements:
+        return dict(counts)
+    width = program.num_clbits
+    out: dict[str, int] = {}
+    for key, c in counts.items():
+        bits = ["0"] * width
+        for qubit, clbit in program.measurements:
+            bits[width - 1 - clbit] = key[n - 1 - qubit]
+        k = "".join(bits)
+        out[k] = out.get(k, 0) + c
+    return out
+
+
+def sample(circuit: str, shots: int = 1024, seed: int | None = None) -> dict:
+    """Run a circuit and sample measurement outcomes, without noise.
+
+    If the program has `measure` statements, counts are over its classical
+    bits; otherwise every qubit is measured. Qubit 0, and classical bit 0, is
+    the rightmost character, as in Qiskit.
+
+    Args:
+        circuit: OpenQASM 2.0.
+        shots: Number of samples, 1 to 100,000.
+        seed: Fixes the random draws, so the same call gives the same counts.
+    """
+    _check_shots(shots)
+    program = load(circuit)
+    sim = ferriq.Simulator(ferriq.SimulatorConfig(seed=seed))
+    counts = sim.run_with_shots(program.circuit, shots)
+    return {
+        "counts": dict(sorted(counts_by_clbits(counts, program).items(), key=lambda kv: -kv[1])),
+        "shots": shots,
+        "measured": "classical bits from the program's measure statements"
+        if program.measurements
+        else "all qubits",
+    }
+
+
+def run_circuit(circuit: str, include_amplitudes: bool = False, top: int = 16) -> dict:
+    """Simulate a circuit exactly from |0...0> and return its final state.
+
+    Args:
+        circuit: OpenQASM 2.0. Measurements are ignored; use `sample` for counts.
+        include_amplitudes: Also return every non-zero amplitude as
+            `[real, imag]` (10 qubits at most).
+        top: How many of the most likely bit strings to return.
+    """
+    program = load(circuit)
+    n = program.circuit.num_qubits
+    result = ferriq.Simulator().run(program.circuit)
+    out = {
+        "num_qubits": n,
+        "probabilities": top_probabilities(result.probabilities, n, top=max(1, min(top, 256))),
+    }
+    if include_amplitudes:
+        if n > limits.MAX_QUBITS_AMPLITUDES:
+            raise ToolError(f"Amplitudes are returned for up to {limits.MAX_QUBITS_AMPLITUDES} qubits.")
+        out["amplitudes"] = amplitudes(np.asarray(result.state_vector, dtype=complex), n)
+    return out
+
+
+def expectation(circuit: str, observable: list[dict]) -> dict:
+    """Expectation value of a sum of Pauli strings on the circuit's final state.
+
+    Args:
+        circuit: OpenQASM 2.0.
+        observable: Terms like `[{"pauli": "ZZ", "coeff": 1.0}, {"pauli": "XI", "coeff": 0.5}]`.
+            Each string has one letter (I, X, Y, Z) per qubit, qubit 0 rightmost.
+    """
+    program = load(circuit)
+    n = program.circuit.num_qubits
+    if not observable:
+        raise ToolError("observable needs at least one term.")
+    x_masks, z_masks, coeffs = [], [], []
+    for term in observable:
+        pauli = str(term.get("pauli", "")).upper()
+        if len(pauli) != n or set(pauli) - set("IXYZ"):
+            raise ToolError(f"'{pauli}' should be {n} letters from I, X, Y, Z.")
+        x = z = 0
+        for pos, letter in enumerate(reversed(pauli)):
+            if letter in "XY":
+                x |= 1 << pos
+            if letter in "ZY":
+                z |= 1 << pos
+        x_masks.append(x)
+        z_masks.append(z)
+        coeffs.append(complex(term.get("coeff", 1.0)))
+    result = ferriq.Simulator().run(program.circuit)
+    values = result.pauli_expectations(x_masks, z_masks)
+    per_term = [complex(v) for v in values]
+    total = sum(c * v for c, v in zip(coeffs, per_term, strict=True))
+    return {
+        "expectation": round(total.real, 12),
+        "terms": [
+            {"pauli": str(t["pauli"]).upper(), "value": round(v.real, 12)}
+            for t, v in zip(observable, per_term, strict=True)
+        ],
+    }
+
+
+def inspect_circuit(circuit: str) -> dict:
+    """Read a circuit without simulating it: size, registers, measurements and a drawing."""
+    program = load(circuit, max_qubits=1 << 16)
+    c = program.circuit
+    drawing = c.to_ascii() if c.num_qubits <= 30 and c.gate_count <= 200 else None
+    return {
+        "num_qubits": c.num_qubits,
+        "gate_count": c.gate_count,
+        "depth": c.depth,
+        "qregs": [{"name": n, "first_qubit": o, "size": s} for n, o, s in program.qregs],
+        "cregs": [{"name": n, "first_bit": o, "size": s} for n, o, s in program.cregs],
+        "measurements": [{"qubit": q, "clbit": b} for q, b in program.measurements],
+        "drawing": drawing,
+    }
+
+
+def register(server) -> None:
+    server.tool()(run_circuit)
+    server.tool()(sample)
+    server.tool()(expectation)
+    server.tool()(inspect_circuit)
