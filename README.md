@@ -90,7 +90,12 @@ Other agents that read `SKILL.md` files can use the same folders.
 
 ## Evaluation
 
-An assistant works through 200 tasks with these tools. Each task goes to a
+The repo uses an offline evaluation: a synthetic dataset of 200 cases covering
+quantum workflows, verification, edge cases, load tests and grounding. The
+dataset is public on [Hugging Face](https://huggingface.co/datasets/bhargavcn/ferriq-mcp-evals),
+and the harness, scripts and instructions ship with this repository.
+
+An assistant works through the 200 tasks with these tools. Each task goes to a
 fresh assistant that can reach only the ferriq tools. It reads the request,
 decides what to call, and writes its answer.
 
