@@ -1,0 +1,15 @@
+{
+  "name": "ferriq",
+  "owner": {
+    "name": "Bhargav Chickmagalur Nanjundappa",
+    "url": "https://github.com/glanzz"
+  },
+  "plugins": [
+    {
+      "name": "ferriq",
+      "source": "./",
+      "description": "Run, verify and test quantum circuits locally with the Ferriq simulator.",
+      "category": "development"
+    }
+  ]
+}

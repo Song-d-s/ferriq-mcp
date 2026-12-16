@@ -1,0 +1,11 @@
+{
+  "name": "ferriq",
+  "version": "0.1.0",
+  "description": "Run, verify and test quantum circuits locally with the Ferriq simulator.",
+  "mcpServers": {
+    "ferriq": {
+      "command": "uvx",
+      "args": ["ferriq-mcp==0.1.0", "--tools", "all"]
+    }
+  }
+}
