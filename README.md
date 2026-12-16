@@ -54,6 +54,42 @@ VS Code (`.vscode/mcp.json`):
 }
 ```
 
+## Install as a plugin
+
+The repo is also a plugin that bundles the five skills below with the
+server, with all tool groups loaded.
+
+Claude Code:
+
+```bash
+claude plugin marketplace add glanzz/ferriq-mcp
+claude plugin install ferriq@ferriq
+```
+
+Or, inside a session on Claude Code 2.1.275 or later:
+
+```
+/plugin install ferriq --marketplace glanzz/ferriq-mcp
+```
+
+Gemini CLI:
+
+```bash
+gemini extensions install https://github.com/glanzz/ferriq-mcp
+```
+
+Skills only, for any agent the [skills CLI](https://skills.sh) supports.
+Add the server as shown above as well:
+
+```bash
+npx skills add glanzz/ferriq-mcp
+```
+
+The plugin starts `uvx ferriq-mcp==0.1.0 --tools all`, so it needs uv. On
+first start uv downloads ferriq-mcp, ferriq, mcp and numpy from PyPI. The
+server itself makes no network calls: circuits and results stay on your
+machine.
+
 ## Tool groups
 
 Too many tools make assistants choose badly, so tools come in groups and

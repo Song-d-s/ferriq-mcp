@@ -1,0 +1,14 @@
+{
+  "name": "ferriq",
+  "displayName": "Ferriq quantum circuits",
+  "version": "0.1.0",
+  "description": "Run, verify and test quantum circuits locally with the Ferriq simulator: equivalence checks, state checks, noisy-hardware previews, step-by-step teaching and pytest generation.",
+  "author": {
+    "name": "Bhargav Chickmagalur Nanjundappa",
+    "url": "https://github.com/glanzz"
+  },
+  "homepage": "https://glanzz.github.io/ferriq/",
+  "repository": "https://github.com/glanzz/ferriq-mcp",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["quantum-computing", "openqasm", "qiskit", "simulator", "mcp", "testing"]
+}
