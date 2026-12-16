@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.glanzz/ferriq-mcp",
+  "title": "Ferriq",
+  "description": "Verify, simulate and debug quantum circuits locally with the Ferriq simulator.",
+  "repository": {
+    "url": "https://github.com/glanzz/ferriq-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "ferriq-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

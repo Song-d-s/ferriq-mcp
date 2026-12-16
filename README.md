@@ -1,5 +1,7 @@
 # ferriq-mcp
 
+<!-- mcp-name: io.github.glanzz/ferriq-mcp -->
+
 An MCP server that lets AI assistants verify, simulate and debug quantum circuits with
 [Ferriq](https://github.com/glanzz/ferriq), an exact state-vector simulator
 written in Rust.
@@ -134,14 +136,6 @@ you to review and save.
 ```bash
 pip install -e ".[test]"
 pytest
-```
-
-Until Ferriq 0.2.0 is on PyPI, install Ferriq from its repository first:
-
-```bash
-pip install "ferriq @ git+https://github.com/glanzz/ferriq.git#subdirectory=ferriq-py"
-pip install mcp numpy pytest anyio
-pip install --no-deps -e .
 ```
 
 ## License

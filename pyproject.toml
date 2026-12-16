@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ferriq-mcp"
 version = "0.1.0"
-description = "MCP server that lets AI assistants run and check quantum circuits with Ferriq"
+description = "MCP server that lets AI assistants verify, simulate and debug quantum circuits with Ferriq"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
@@ -54,3 +54,6 @@ select = ["E", "F", "I", "B", "UP"]
 "src/ferriq_mcp/groups/unit_tests.py" = ["E501"]
 # eval cases are data: one case per line reads better than wrapped literals
 "evals/*.py" = ["E501"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [".github"]
