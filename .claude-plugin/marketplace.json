@@ -1,5 +1,6 @@
 {
   "name": "ferriq",
+  "description": "Ferriq quantum circuit tools: one plugin with five skills and a local MCP server.",
   "owner": {
     "name": "Bhargav Chickmagalur Nanjundappa",
     "url": "https://github.com/glanzz"
