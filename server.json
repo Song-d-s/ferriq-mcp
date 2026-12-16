@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.glanzz/ferriq-mcp",
   "title": "Ferriq",
-  "description": "Run and check quantum circuits locally with the Ferriq state-vector simulator.",
+  "description": "Verify, simulate and debug quantum circuits locally with the Ferriq simulator.",
   "repository": {
     "url": "https://github.com/glanzz/ferriq-mcp",
     "source": "github"
