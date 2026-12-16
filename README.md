@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.glanzz/ferriq-mcp -->
 
-An MCP server that lets AI assistants run and check quantum circuits with
+An MCP server that lets AI assistants verify, simulate and debug quantum circuits with
 [Ferriq](https://github.com/glanzz/ferriq), an exact state-vector simulator
 written in Rust.
 
@@ -87,6 +87,34 @@ cp -r skills/* ~/.claude/skills/
 ```
 
 Other agents that read `SKILL.md` files can use the same folders.
+
+## Evaluation
+
+We check that an assistant can actually drive these tools, over 200 tasks that
+span all twelve tools, multi-step workflows, broken input, heavy load, and
+prompts written to tempt an assistant into overclaiming.
+
+Each task goes to a fresh assistant that can reach only the ferriq tools; it
+reads the request, decides what to call, and writes its answer. An automatic
+scorer then checks the mechanical things: the right tool was chosen, the
+arguments were correct, a circuit the assistant wrote really prepares the state
+it claims, multi-step calls ran in order, and every number in the answer traces
+back to a tool output. An LLM judge grades what needs judgement: staying inside
+the limits the tools report, inventing nothing, matching the exact values, and
+recovering after an error.
+
+On the latest run the assistant got the arguments right on every case, and every
+circuit it wrote passed its state check. The judge scored it 0.96 for
+groundedness, 0.99 for calibration against the tools' stated limits, and 0.95 for
+numeric accuracy; it picked the right tool 90% of the time. The run also caught
+the mistakes that matter: on very large or oddly formatted circuits the assistant
+sometimes reasons about the answer instead of running the tool, and in one case
+it reported a value it had worked out by hand instead of surfacing the error the
+tool returned.
+
+Because the server is checked on its own, a failure here points at the assistant
+rather than the simulator, and running the same tasks against a different model
+gives scores you can compare directly.
 
 ## Conventions
 
