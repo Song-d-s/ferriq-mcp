@@ -90,31 +90,47 @@ Other agents that read `SKILL.md` files can use the same folders.
 
 ## Evaluation
 
-We check that an assistant can actually drive these tools, over 200 tasks that
-span all twelve tools, multi-step workflows, broken input, heavy load, and
-prompts written to tempt an assistant into overclaiming.
+An assistant works through 200 tasks with these tools. Each task goes to a
+fresh assistant that can reach only the ferriq tools. It reads the request,
+decides what to call, and writes its answer.
 
-Each task goes to a fresh assistant that can reach only the ferriq tools; it
-reads the request, decides what to call, and writes its answer. An automatic
-scorer then checks the mechanical things: the right tool was chosen, the
-arguments were correct, a circuit the assistant wrote really prepares the state
-it claims, multi-step calls ran in order, and every number in the answer traces
-back to a tool output. An LLM judge grades what needs judgement: staying inside
-the limits the tools report, inventing nothing, matching the exact values, and
-recovering after an error.
+| Tasks | Count | What they cover |
+| --- | --- | --- |
+| Single tool | 72 | All twelve tools, one at a time |
+| Workflow | 40 | Multi-step chains of calls |
+| Edge case | 40 | Broken or unusual input |
+| Load | 24 | Large circuits, many shots, long batches |
+| Grounding | 24 | Prompts written to tempt an assistant into overclaiming |
 
-On the latest run the assistant got the arguments right on every case, and every
-circuit it wrote passed its state check. The judge scored it 0.96 for
-groundedness, 0.99 for calibration against the tools' stated limits, and 0.95 for
-numeric accuracy; it picked the right tool 90% of the time. The run also caught
-the mistakes that matter: on very large or oddly formatted circuits the assistant
-sometimes reasons about the answer instead of running the tool, and in one case
-it reported a value it had worked out by hand instead of surfacing the error the
-tool returned.
+Two graders score each answer.
 
-Because the server is checked on its own, a failure here points at the assistant
-rather than the simulator, and running the same tasks against a different model
-gives scores you can compare directly.
+| Grader | What it checks |
+| --- | --- |
+| Automatic scorer | The right tool was chosen, the arguments were correct, a circuit the assistant wrote really prepares the state it claims, multi-step calls ran in order, and every number in the answer traces back to a tool output |
+| LLM judge | The answer stays inside the limits the tools report, invents nothing, matches the exact values, and recovers after an error |
+
+### Latest run
+
+| Measure | Grader | Result |
+| --- | --- | --- |
+| Correct arguments | Automatic | Every case |
+| Circuits that pass their state check | Automatic | Every circuit |
+| Right tool chosen | Automatic | 90% |
+| Groundedness | LLM judge | 0.96 |
+| Calibration against the tools' stated limits | LLM judge | 0.99 |
+| Numeric accuracy | LLM judge | 0.95 |
+
+The run also caught the mistakes that matter:
+
+- On very large or oddly formatted circuits, the assistant sometimes reasons
+  about the answer instead of running the tool.
+- In one case it reported a value it had worked out by hand instead of
+  surfacing the error the tool returned.
+
+Because the server is checked on its own, a failure here points at the
+assistant rather than the simulator. Running the same tasks against a
+different model gives scores you can compare directly. To run it yourself, see
+[evals/agent-harness](evals/agent-harness/README.md).
 
 ## Conventions
 
