@@ -52,3 +52,5 @@ select = ["E", "F", "I", "B", "UP"]
 # gate notes and expectation examples read better on one line
 "src/ferriq_mcp/groups/tutor.py" = ["E501"]
 "src/ferriq_mcp/groups/unit_tests.py" = ["E501"]
+# eval cases are data: one case per line reads better than wrapped literals
+"evals/*.py" = ["E501"]
